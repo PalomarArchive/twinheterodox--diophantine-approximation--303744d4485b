@@ -68,6 +68,17 @@ sources:
   type: paper
   relationship: background
   note: The proof constructs fresh prime divisors for the simultaneous valuation conditions.
+- title: Transcendence of power series for some number theoretic functions
+  authors:
+  - P. Borwein
+  - M. Coons
+  id: https://doi.org/10.1090/S0002-9939-08-09737-2
+  type: paper
+  relationship: adapts
+  note: The discussion before Corollary 2 proves irrationality of the Möbius series at 1/3 by
+    prime-square congruences. At base three the difference of the two sign series recovers this
+    result. The new theorem separates the signs and gives joint independence at Pisot bases.
+    This concerns numerical values only.
 status:
   scope: Eleven unconditional targets cover Theorems 1 and 2, the binary irrationality consequence,
     the zero-series criterion on the complex unit disk and on its real diameter, Lemmas 3 and
