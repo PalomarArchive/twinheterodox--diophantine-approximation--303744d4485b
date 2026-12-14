@@ -9,7 +9,7 @@ At the fixed convergent $65{,}536/59{,}049$, the least possible $Q$ has 5,921 di
 
 ## Lean formalization
 
-[Hexagon 2611.01033v1](https://hexagonmath.org/2611.01033v1) · [Proof guide and statements](https://github.com/twinheterodox/diophantine-approximation/blob/fad5edb2253d9ace8b59e1b362e496579614f88e/smooth-neighboring-convergents/lean/README.md)
+[Hexagon 2611.01033v1](https://hexagonmath.org/2611.01033v1) · [Proof guide and statements](https://github.com/twinheterodox/diophantine-approximation/blob/76f933c3ef392513f58749708534e0b059618830/smooth-neighboring-convergents/lean/README.md)
 
 Lean checks the two growth regimes, constructs consecutive convergents in dense sets of irrationals, compares the least signed product with successor denominators, and bounds the lower-limit exponent by $1/2$. The exact-product and endpoint results use a positive lower-limit exponent. Its positivity comes from an external estimate of Marques.
 

@@ -10,6 +10,6 @@ Project-owned material is available under the [Apache License, Version 2.0](LICE
 
 ## Continued fractions
 
-- [Smooth convergents and the size of the next denominator](smooth-neighboring-convergents/output/pdf/smooth-neighboring-convergents.pdf) · [Source and checks](smooth-neighboring-convergents/) · [Lean](https://github.com/twinheterodox/diophantine-approximation/blob/fad5edb2253d9ace8b59e1b362e496579614f88e/smooth-neighboring-convergents/lean/README.md)
+- [Smooth convergents and the size of the next denominator](smooth-neighboring-convergents/output/pdf/smooth-neighboring-convergents.pdf) · [Source and checks](smooth-neighboring-convergents/) · [Lean](https://github.com/twinheterodox/diophantine-approximation/blob/76f933c3ef392513f58749708534e0b059618830/smooth-neighboring-convergents/lean/README.md)
 
 Earlier publications cite files at the top level of this repository. Those paths preserve the published copies. The linked paper directories contain the maintained sources.
