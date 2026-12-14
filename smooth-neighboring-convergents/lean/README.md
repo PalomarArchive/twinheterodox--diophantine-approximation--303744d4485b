@@ -20,6 +20,8 @@ Let $q=p^v$ be a prime power. If $P/q$ is a convergent of an irrational number, 
 
 ## Scope and hypotheses
 
+For Lemma 3.1, [covering](SmoothConvergents/Cover.lean) requires both $r$ and $s$ to be coprime to $q$. Let $R$ and $S$ be their residues in the unit group modulo $q$. The [relation](SmoothConvergents/Relation.lean) `Rel q r s a b` means that $(a,b)$ belongs to the kernel of the map $(a,b)\mapsto R^a S^b$. The lemma `rel_iff_unit_pow` proves this equivalence. The inverses of $R$ and $S$ give meaning to negative exponents. Doubling the exponents sends either sign in the paper’s congruence to $+1$.
+
 The pointwise inequalities use the signed congruence. The dense-set statements use actual consecutive convergents of irrationals in $(1,2)$. The open-neighborhood result proves the construction direction of the cylinder lemma. The converse, effective bounds on the frequency of changes, the general support reductions and the numerical examples are outside the verified targets.
 
 For exact realization, [Exponent](SmoothConvergents/Near.lean) specifies the lower limit by eventual and frequent inequalities. Its positivity is an explicit hypothesis supplied in the paper by an estimate of Marques. The upper bound $1/2$ supplies the remaining inequality $\alpha<1$. [Count](SmoothConvergents/Count.lean) fixes an exponent threshold, counts possible lines and passes to later levels. [Levels](SmoothConvergents/Levels.lean) then increases the threshold along a subsequence.

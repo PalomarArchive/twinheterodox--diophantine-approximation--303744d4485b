@@ -27,6 +27,9 @@ def Signed (q x y : ℕ) : Prop :=
 def factor (p x y : ℕ) :=
   p ^ (multiplicity p (x^(p-1)+y^(p-1)) + multiplicity p (x^(p-1)-y^(p-1)))
 
+/-- For bases coprime to `q`, this is membership in the kernel of the homomorphism
+`(a, b) ↦ R^a * S^b` from ℤ² to the units modulo `q`, where `R` and `S` are the
+unique units represented by `r` and `s`. Doubling a signed solution gives residue +1. -/
 def Rel (q r s : ℕ) (a b : ℤ) :=
   ∀ R S : (ZMod q)ˣ, (R:ZMod q) = r → (S:ZMod q) = s → R^a*S^b = 1
 
@@ -111,7 +114,10 @@ theorem numerator (r s : ℕ) (hr : r.Prime) (hs : s.Prime) (hn : r ≠ s)
       l*y < smooth r s u w ∧ (smooth r s u w:ℝ) < h*y := by
   sorry
 
-theorem covering (q r s t : ℕ) (a b c d : ℤ) (h : Rel q r s a b) (k : Rel q r s c d)
+/-- Two independent short vectors in the residue-one lattice give a covering of ℤ².
+Coprimality ensures that both bases represent units, so integer powers are defined. -/
+theorem covering (q r s t : ℕ) (hr : r.Coprime q) (hs : s.Coprime q)
+    (a b c d : ℤ) (h : Rel q r s a b) (k : Rel q r s c d)
     (hn : a*d ≠ b*c) (ha : a.natAbs ≤ t) (hb : b.natAbs ≤ t)
     (hc : c.natAbs ≤ t) (hd : d.natAbs ≤ t) (x y : ℤ) :
     ∃ i j : ℤ, Rel q r s i j ∧ (x-i).natAbs ≤ 2*t ∧ (y-j).natAbs ≤ 2*t := by

@@ -117,7 +117,9 @@ automation:
 fidelity:
   divergences: The inequalities are formulated for signed congruences. The construction gives
     open sets of consecutive Real.convergent values with reduced denominators. We use the lattice
-    for residue plus one and double signed solutions. For exact realization, Exponent specifies
+    for residue plus one and double signed solutions. The covering theorem requires r and s
+    to be coprime to q. For their units R and S modulo q, Rel is membership in the kernel
+    of the map sending (a,b) to R^a S^b with integer exponents. For exact realization, Exponent specifies
     a given lower limit and the positive lower bound supplied by the external estimate of Marques
     is assumed. The upper bound one half is proved. The endpoint estimate uses arbitrary positive
     tolerances. The converse cylinder criterion, the effective frequency bound, the general
@@ -141,7 +143,7 @@ alignment:
     lean: SmoothConvergents.numerator
     module: SmoothConvergentsSolution
     status: proved
-  - source: Lemma 3.1, lattice covering in integer coordinates
+  - source: Lemma 3.1, lattice covering in integer coordinates for bases coprime to the modulus
     lean: SmoothConvergents.covering
     module: SmoothConvergentsSolution
     status: proved

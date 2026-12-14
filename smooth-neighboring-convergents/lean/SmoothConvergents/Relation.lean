@@ -9,19 +9,36 @@ namespace SmoothConvergents
 open Finset
 
 
-/-- Exponent lattice for residue +1. Doubling a signed solution puts it here. -/
+/-- For bases coprime to `q`, this is membership in the kernel of the homomorphism
+`(a, b) ↦ R^a * S^b` from ℤ² to the units modulo `q`, where `R` and `S` are the
+unique units represented by `r` and `s`. Doubling a signed solution gives residue +1. -/
 def Rel (q r s : ℕ) (a b : ℤ) :=
   ∀ R S : (ZMod q)ˣ, (R:ZMod q) = r → (S:ZMod q) = s → R^a*S^b = 1
 
 variable {q r s : ℕ} {a b c d : ℤ}
 
+/-- At coprime bases it suffices to test the two canonical units. -/
+theorem rel_iff_unit_pow (hr : r.Coprime q) (hs : s.Coprime q) :
+    Rel q r s a b ↔ (ZMod.unitOfCoprime r hr)^a * (ZMod.unitOfCoprime s hs)^b = 1 := by
+  constructor
+  · intro h
+    exact h _ _ (ZMod.coe_unitOfCoprime r hr) (ZMod.coe_unitOfCoprime s hs)
+  · intro h R S hR hS
+    have er : R = ZMod.unitOfCoprime r hr :=
+      Units.ext (hR.trans (ZMod.coe_unitOfCoprime r hr).symm)
+    have es : S = ZMod.unitOfCoprime s hs :=
+      Units.ext (hS.trans (ZMod.coe_unitOfCoprime s hs).symm)
+    rwa [er, es]
+
+theorem combine_units {R S : (ZMod q)ˣ} (h : R^a*S^b = 1) (k : R^c*S^d = 1)
+    (i j : ℤ) : R^(a*i+c*j)*S^(b*i+d*j) = 1 := by
+  rw [zpow_add,zpow_add,zpow_mul,zpow_mul,zpow_mul,zpow_mul,mul_mul_mul_comm,
+    ← mul_zpow,← mul_zpow,h,k,one_zpow,one_zpow,mul_one]
+
 theorem Rel.combine (h : Rel q r s a b) (k : Rel q r s c d) (i j : ℤ) :
     Rel q r s (a*i+c*j) (b*i+d*j) := by
   intro R S hr hs
-  have he := h R S hr hs
-  have he' := k R S hr hs
-  rw [zpow_add,zpow_add,zpow_mul,zpow_mul,zpow_mul,zpow_mul,mul_mul_mul_comm,
-    ← mul_zpow,← mul_zpow,he,he',one_zpow,one_zpow,mul_one]
+  exact combine_units (h R S hr hs) (k R S hr hs) i j
 
 theorem Rel.scale (h : Rel q r s a b) (i : ℤ) :
     Rel q r s (a*i) (b*i) := by simpa using h.combine h i 0
@@ -39,7 +56,7 @@ theorem of_diff {i j k l : ℕ} (he : r^i*s^j ≡ r^k*s^l [MOD q]) :
 theorem to_diff (hr : r.Coprime q) (hs : s.Coprime q) {i j k l : ℕ}
     (h : Rel q r s ((i:ℤ)-k) ((j:ℤ)-l)) :
     r^i*s^j ≡ r^k*s^l [MOD q] := by
-  have he := h _ _ (ZMod.coe_unitOfCoprime r hr) (ZMod.coe_unitOfCoprime s hs)
+  have he := (rel_iff_unit_pow hr hs).mp h
   rw [zpow_sub,zpow_sub,zpow_natCast,zpow_natCast,zpow_natCast,zpow_natCast,
     mul_mul_mul_comm,← mul_inv, mul_inv_eq_one] at he
   rw [← ZMod.natCast_eq_natCast_iff]

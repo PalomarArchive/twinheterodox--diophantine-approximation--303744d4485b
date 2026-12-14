@@ -28,8 +28,10 @@ theorem round_coord {D a c U V x : ℤ} {t : ℕ}
       Nat.add_le_add (Nat.mul_le_mul ha (err _)) (Nat.mul_le_mul hc (err _))
     _ = _ := by ring
 
-/-- Integer covering via division with remainder in Cramer's rule. -/
-theorem covering (q r s t : ℕ) (a b c d : ℤ) (h : Rel q r s a b) (k : Rel q r s c d)
+/-- Two independent short vectors in the residue-one lattice give a covering of ℤ².
+Coprimality ensures that both bases represent units, so integer powers are defined. -/
+theorem covering (q r s t : ℕ) (hr : r.Coprime q) (hs : s.Coprime q)
+    (a b c d : ℤ) (h : Rel q r s a b) (k : Rel q r s c d)
     (hn : a*d ≠ b*c) (ha : a.natAbs ≤ t) (hb : b.natAbs ≤ t)
     (hc : c.natAbs ≤ t) (hd : d.natAbs ≤ t) (x y : ℤ) :
     ∃ i j : ℤ, Rel q r s i j ∧ (x-i).natAbs ≤ 2*t ∧ (y-j).natAbs ≤ 2*t := by
@@ -37,7 +39,9 @@ theorem covering (q r s t : ℕ) (a b c d : ℤ) (h : Rel q r s a b) (k : Rel q 
   let U := d*x-c*y
   let V := a*y-b*x
   have he : D ≠ 0 := sub_ne_zero.mpr hn
-  exact ⟨_,_,h.combine k (U/D) (V/D),
+  have h₁ := (rel_iff_unit_pow hr hs).mp h
+  have h₂ := (rel_iff_unit_pow hr hs).mp k
+  exact ⟨_,_,(rel_iff_unit_pow hr hs).mpr (combine_units h₁ h₂ (U/D) (V/D)),
     round_coord he ha hc (by unfold D U V;ring),round_coord he hb hd (by unfold D U V;ring)⟩
 
 theorem box (q r s t : ℕ) (a b c d : ℤ) (h : Rel q r s a b) (k : Rel q r s c d)
@@ -46,7 +50,7 @@ theorem box (q r s t : ℕ) (a b c d : ℤ) (h : Rel q r s a b) (k : Rel q r s c
     (u w : ℕ) :
     ∃ i j : ℕ, t ≤ i ∧ i ≤ 5*t ∧ t ≤ j ∧ j ≤ 5*t ∧
       r^(u+i)*s^(w+j) ≡ 1 [MOD q] := by
-  obtain ⟨x,y,hxy,hx,hy⟩ := covering q r s t a b c d h k hn ha hb hc hd
+  obtain ⟨x,y,hxy,hx,hy⟩ := covering q r s t hr hs a b c d h k hn ha hb hc hd
     (u+3*(t:ℤ)) (w+3*(t:ℤ))
   refine ⟨x.toNat-u,y.toNat-w,by omega,by omega,by omega,by omega,?_⟩
   have h' : Rel q r s ((↑(u+(x.toNat-u)):ℤ)-↑(0:ℕ)) ((↑(w+(y.toNat-w)):ℤ)-↑(0:ℕ)) := by
