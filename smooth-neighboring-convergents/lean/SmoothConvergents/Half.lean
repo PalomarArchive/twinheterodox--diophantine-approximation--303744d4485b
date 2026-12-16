@@ -8,19 +8,16 @@ namespace SmoothConvergents
 open Real Filter Finset
 
 
-/-- Upper bound for the lower-limit exponent at any support containing
-two allowed numerator primes. -/
-theorem half (p : ℕ) (F : Finset ℕ) (N : ℕ → ℕ) (hp : SystemOfPrimes p F)
-    (hm : Minima p F N) (α : ℝ) (he : Exponent p N α) : α ≤ 1/2 := by
+theorem rate_ceiling (p : ℕ) (F : Finset ℕ) (N : ℕ → ℕ) (hp : SystemOfPrimes p F)
+    (hm : Minima p F N) (α : ℝ) (he : ∀ᶠ v : ℕ in atTop, α*(v*log p) < log (log (N v))) : α ≤ 1/2 := by
   by_contra! h
-  obtain ⟨b,hb,hb'⟩ := exists_between h
   obtain ⟨r,hr,s,hs,hne⟩ := one_lt_card_iff_nontrivial.mp hp.2.1
   have hx : Primes p r s :=
     ⟨hp.1,(hp.2.2 r hr).1,(hp.2.2 s hs).1,(hp.2.2 r hr).2,(hp.2.2 s hs).2,hne⟩
   obtain ⟨C,_,hV⟩ := balanced p r s hx
   have ht := ((tendsto_natCast_atTop_atTop (R:=ℝ)).atTop_mul_const
-    (log_prime hp.1)).const_mul_atTop (sub_pos.mpr hb)
-  obtain ⟨m,hu⟩ := eventually_atTop.mp ((he.1 b hb').and
+    (log_prime hp.1)).const_mul_atTop (sub_pos.mpr h)
+  obtain ⟨m,hu⟩ := eventually_atTop.mp (he.and
     (ht.eventually (eventually_gt_atTop (log (high p r s)))))
   obtain ⟨v,hv,_,hw⟩ := hV m
   obtain ⟨i,j,h1,h2,_,h3,h4⟩ := hw 0 0
@@ -38,7 +35,15 @@ theorem half (p : ℕ) (F : Finset ℕ) (N : ℕ → ℕ) (hp : SystemOfPrimes p
   have := hp.1.pos
   rw [log_mul (high_pos hx).ne' (by positivity),log_sqrt (by positivity),log_pow] at hh
   obtain ⟨hl,ht'⟩ := hu v hv
-  change log (high p r s) < (b-1/2)*(v*log p) at ht'
+  change log (high p r s) < (α-1/2)*(v*log p) at ht'
   linarith
+
+/-- Upper bound for the lower-limit exponent at any support containing
+two allowed numerator primes. -/
+theorem half (p : ℕ) (F : Finset ℕ) (N : ℕ → ℕ) (hp : SystemOfPrimes p F)
+    (hm : Minima p F N) (α : ℝ) (he : Exponent p N α) : α ≤ 1/2 := by
+  by_contra! h
+  obtain ⟨b,hb,hb'⟩ := exists_between h
+  exact hb.not_ge (rate_ceiling p F N hp hm b (he.1 b hb'))
 
 end SmoothConvergents

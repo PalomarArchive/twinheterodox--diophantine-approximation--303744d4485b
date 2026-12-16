@@ -32,9 +32,9 @@ theorem Signed.pow {q x y : ℕ} (h : Signed q x y) (n : ℕ) :
 def factor (p x y : ℕ) :=
   p ^ (multiplicity p (x^(p-1)+y^(p-1)) + multiplicity p (x^(p-1)-y^(p-1)))
 
-theorem unit_bound (p x y : ℕ) (hp : p.Prime) (hy : y < x)
+theorem unit_dvd (p x y : ℕ) (hp : p.Prime) (hy : y < x)
     (hx : ¬ p ∣ x) (hy' : ¬ p ∣ y) (m v : ℕ) (hm : 0 < m)
-    (hs : Signed (p^v) (x^m) (y^m)) : p^v ≤ factor p x y * (2*m) := by
+    (hs : Signed (p^v) (x^m) (y^m)) : p^v ∣ factor p x y * (2*m) := by
   let _ : Fact p.Prime := ⟨hp⟩
   let X := x^(p-1)
   let Y := y^(p-1)
@@ -64,8 +64,14 @@ theorem unit_bound (p x y : ℕ) (hp : p.Prime) (hy : y < x)
       omega
     · rw [Nat.multiplicity_pow_sub_pow (Nat.odd_iff.mpr h) hl hxy hX h0] at hv
       omega
-  apply (Nat.pow_le_pow_right hp.pos hh).trans
+  apply (pow_dvd_pow p hh).trans
   rw [pow_add]
-  exact Nat.mul_le_mul_left _ (Nat.le_of_dvd (by omega) (pow_multiplicity_dvd _ _))
+  exact Nat.mul_dvd_mul_left _ (pow_multiplicity_dvd _ _)
+
+theorem unit_bound (p x y : ℕ) (hp : p.Prime) (hy : y < x)
+    (hx : ¬ p ∣ x) (hy' : ¬ p ∣ y) (m v : ℕ) (hm : 0 < m)
+    (hs : Signed (p^v) (x^m) (y^m)) : p^v ≤ factor p x y * (2*m) := by
+  exact Nat.le_of_dvd (by have := hp.pos; unfold factor; positivity)
+    (unit_dvd p x y hp hy hx hy' m v hm hs)
 
 end SmoothConvergents

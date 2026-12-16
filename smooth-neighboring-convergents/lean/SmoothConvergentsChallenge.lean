@@ -99,6 +99,56 @@ def Attained (F : Finset ℕ) (p : ℕ) (N f : ℕ → ℕ) (v P Q : ℕ) :=
   v ∈ Set.range f ∧ Supported F P ∧ Supported F Q ∧
     p^v < P ∧ P < 2*p^v ∧ p^v < Q ∧ P*Q = N v
 
+def Occurs (p : ℕ) (F : Finset ℕ) (x : ℝ) (v Q : ℕ) : Prop :=
+  ∃ P : ℕ, Supported F P ∧ Supported F Q ∧ Transition x P (p^v) Q
+
+def SmoothAt (F : Finset ℕ) (x : ℝ) (q Q : ℕ) :=
+  Supported F q ∧ Supported F Q ∧ ∃ n : ℕ,
+    (x.convergent n).den = q ∧ (x.convergent (n+1)).den = Q ∧
+    Supported F (x.convergent n).num.natAbs
+
+def Admissible (F : Finset ℕ) (t : ℝ) :=
+  0 ≤ t ∧ ∀ x : ℝ, Irrational x → ∃ C : ℝ, 0 < C ∧
+    ∀ᶠ q : ℕ in atTop, ∀ Q : ℕ, SmoothAt F x q Q → C*(q:ℝ)^t ≤ log Q
+
+def SupportExponent (F : Finset ℕ) (a : ℕ → ℝ) :=
+  ∀ p ∈ F, ∃ N, Minima p (F.erase p) N ∧ Exponent p N (a p)
+
+namespace Fixed
+
+def padicExp (p : ℕ) : ℕ :=
+  if p = 2 then 4 else p * p * (p - 1)
+
+def bitBase (d B : ℕ) := 100*(12+3*d+(d+1)*B) + (4+3*(d+1))*(d+2)
+def rounds (d B : ℕ) := 2 ^ bitBase d B
+def width (d H : ℕ) := 2*H^3*(2*H^2)^(d+1)
+
+def pad (p d H L : ℕ) := p + H*(H*L) + L^(d+1)*L
+
+def powerCost (H L Z : ℕ) := 2 * (2^H * (H^3 * Z) * (H*L))
+
+def gapCost (p : ℕ) (F : Finset ℕ) :=
+  let d := F.card-1
+  let H := rounds d ((∑ t ∈ F, t)*padicExp p)
+  let L := width d H
+  powerCost H L (pad p d H L)
+
+end Fixed
+
+def PowerGap (p : ℕ) (F : Finset ℕ) (K : ℕ) :=
+  ∀ j x y : ℕ, Supported F x → Supported F y → 0 < y → y < x →
+    x ≤ p^(p^j) → ¬ x ≡ y [MOD p^(K*(j+1))]
+
+def overhead (p r s : ℕ) := (r+s)*4*((p-1)*2)
+
+def Lattice (q r s : ℕ) (a b : ℤ) :=
+  ∀ R S : (ZMod q)ˣ, (R:ZMod q) = r → (S:ZMod q) = s →
+    (↑(R^a*S^b) : ZMod q) = 1 ∨ (↑(R^a*S^b) : ZMod q) = -1
+
+def Shortest (q r s : ℕ) (a b : ℤ) :=
+  (a ≠ 0 ∨ b ≠ 0) ∧ Lattice q r s a b ∧ ∀ c d : ℤ, (c ≠ 0 ∨ d ≠ 0) →
+    Lattice q r s c d → a.natAbs^2 + b.natAbs^2 ≤ c.natAbs^2 + d.natAbs^2
+
 theorem patch (P q Q : ℕ) (hq : 0 < q) (hl : q < Q) (h : Signed q (P*Q) 1) :
     ∃ x : ℝ, ∀ᶠ y in 𝓝 x, Transition y P q Q ∧ |y-P/q| < 1/((q:ℝ)*Q) := by
   sorry
@@ -171,7 +221,7 @@ theorem half (p : ℕ) (F : Finset ℕ) (N : ℕ → ℕ) (hp : SystemOfPrimes p
   sorry
 
 theorem exact_minimum (p : ℕ) (F : Finset ℕ) (N : ℕ → ℕ) (hp : SystemOfPrimes p F)
-    (hm : Minima p F N) (α : ℝ) (hα : 0 < α) (ha : α < 1) (he : Exponent p N α) :
+    (hm : Minima p F N) (α : ℝ) (hα : 0 ≤ α) (ha : α < 1) (he : Exponent p N α) :
     ∃ f : ℕ → ℕ, NearLevels p F N α f ∧
       (∀ l h : ℝ, 1 ≤ l → l < h → h ≤ 2 →
         ∀ᶠ i : ℕ in atTop, Exact F (p^f i) (N (f i)) l h) ∧
@@ -191,6 +241,107 @@ theorem endpoint (F : Finset ℕ) (q n : ℕ → ℕ) (hq : ∀ i, 0 < q i)
         log (n i) - log (h*q i) ≤ log Q) ∧
       (∃ P Q : ℕ, Supported F P ∧ Supported F Q ∧ l*q i < P ∧ (P:ℝ) < h*q i ∧
         q i < Q ∧ P*Q = n i ∧ log Q < log (n i) - log (h*q i) + δ) := by
+  sorry
+
+theorem neighbor_det {x : ℝ} (hx : Irrational x) (n : ℕ) :
+    |(x.convergent n).num*(x.convergent (n+1)).den -
+     (x.convergent (n+1)).num*(x.convergent n).den| = 1 := by
+  sorry
+
+theorem successor_signed {x : ℝ} (hx : Irrational x) (n : ℕ) :
+    Signed (x.convergent n).den
+      ((x.convergent n).num.natAbs * (x.convergent (n+1)).den) 1 := by
+  sorry
+
+theorem cylinder_iff (P q Q : ℕ) (hq : 0 < q) (hl : q < Q) :
+    (∃ x : ℝ, Irrational x ∧ Transition x P q Q) ↔ Signed q (P*Q) 1 := by
+  sorry
+
+theorem minima_exponent (p : ℕ) (F : Finset ℕ) (hp : SystemOfPrimes p F) :
+    ∃ (N : ℕ → ℕ) (α : ℝ), Minima p F N ∧ Exponent p N α ∧ 0 ≤ α ∧ α ≤ 1/2 := by
+  sorry
+
+theorem pointwise_successors (p : ℕ) (F : Finset ℕ) (N : ℕ → ℕ) (α : ℝ)
+    (hp : p.Prime) (hm : Minima p F N) (he : Exponent p N α) (x : ℝ) (hx : Irrational x) :
+    ∀ b < α, ∀ᶠ v : ℕ in atTop, ∀ Q, Occurs p F x v Q → b*(v*log p) < log (log Q) := by
+  sorry
+
+theorem generic_successors (p : ℕ) (F : Finset ℕ) (N : ℕ → ℕ) (α : ℝ)
+    (hp : SystemOfPrimes p F) (hm : Minima p F N) (he : Exponent p N α) :
+    ∃ G : Set ℝ, Dense G ∧ IsGδ G ∧ ∀ x ∈ G, Irrational x ∧
+      (x ∈ Ioo (1:ℝ) 2 → ∀ b > α, ∃ᶠ v : ℕ in atTop,
+        ∃ Q, Occurs p F x v Q ∧ log (log Q) < b*(v*log p)) := by
+  sorry
+
+theorem optimal_two (F : Finset ℕ) (hF : ∀ p ∈ F, Nat.Prime p) (hc : F.card = 2) :
+    IsGreatest {t | Admissible F t} 1 := by
+  sorry
+
+theorem support_exponents {F : Finset ℕ} (hF : ∀ p ∈ F, Nat.Prime p) (hc : F.card = 3) :
+    ∃ a, SupportExponent F a ∧ ∀ p ∈ F, 0 ≤ a p ∧ a p ≤ 1/2 := by
+  sorry
+
+theorem optimal_three (F : Finset ℕ) (hF : ∀ p ∈ F, Nat.Prime p) (hc : F.card = 3)
+    (hne : F.Nonempty) (a : ℕ → ℝ) (ha : SupportExponent F a) :
+    IsLUB {t | Admissible F t} (F.inf' hne a) := by
+  sorry
+
+theorem three_linear (F : Finset ℕ) (hF : ∀ p ∈ F, Nat.Prime p) (hc : F.card = 3) :
+    ∃ C : ℝ, 0 < C ∧ ∀ x : ℝ, Irrational x → ∀ᶠ q : ℕ in atTop,
+      2 ≤ q.primeFactors.card → ∀ Q, SmoothAt F x q Q → C*q ≤ log Q := by
+  sorry
+
+theorem denominators_diverge (x : ℝ) (hx : Irrational x) :
+    Tendsto (fun n : ℕ ↦ (x.convergent n).den) atTop atTop := by
+  sorry
+
+theorem full_realization (p : ℕ) (F : Finset ℕ) (hp : SystemOfPrimes p F) :
+    ∃ (N : ℕ → ℕ) (α : ℝ) (f : ℕ → ℕ), Minima p F N ∧ Exponent p N α ∧
+      0 ≤ α ∧ α ≤ 1/2 ∧ NearLevels p F N α f ∧
+      (∀ l h : ℝ, 1 ≤ l → l < h → h ≤ 2 →
+        ∀ᶠ i : ℕ in atTop, Exact F (p^f i) (N (f i)) l h) ∧
+      ∃ G : Set ℝ, Dense G ∧ IsGδ G ∧ ∀ x ∈ G, Irrational x ∧
+        (x ∈ Ioo (1:ℝ) 2 → ∀ m : ℕ, ∃ v ≥ m, ∃ P Q : ℕ,
+          Attained F p N f v P Q ∧ Transition x P (p^v) Q) := by
+  sorry
+
+theorem powers_two_minimum :
+    (10^5920 ≤ (2:ℕ)^19667 ∧ (2:ℕ)^19667 < 10^5921) ∧
+    (∃ x : ℝ, Irrational x ∧ Transition x 65536 59049 (2^19667)) ∧
+    (∀ x : ℝ, Irrational x → ∀ k, Transition x 65536 59049 (2^k) → 19667 ≤ k) := by
+  sorry
+
+theorem with_five_minimum :
+    (10^18 ≤ (2:ℕ)^43*5^8 ∧ (2:ℕ)^43*5^8 < 10^19) ∧
+    (∃ x : ℝ, Irrational x ∧ Transition x 65536 59049 (2^43*5^8)) ∧
+    (∀ x : ℝ, Irrational x → ∀ a b : ℕ, Transition x 65536 59049 (2^a*5^b) →
+      2^43*5^8 ≤ 2^a*5^b) := by
+  sorry
+
+theorem simultaneous_minimum :
+    (∃ x : ℝ, Irrational x ∧ Transition x 4 3 5 ∧ Transition x 81920 59049 (2^45*5^7)) ∧
+    (∀ x : ℝ, Irrational x → ∀ a b : ℕ, Transition x 81920 59049 (2^a*5^b) →
+      2^45*5^7 ≤ 2^a*5^b) := by
+  sorry
+
+theorem effective_gap (p : ℕ) (F : Finset ℕ) (hp : p.Prime)
+    (hf : ∀ t ∈ F, Nat.Prime t ∧ p ≠ t) :
+    0 < Fixed.gapCost p F ∧ PowerGap p F (Fixed.gapCost p F) := by
+  sorry
+
+theorem exponent_bounds (p : ℕ) (F : Finset ℕ) (hp : SystemOfPrimes p F)
+    (N : ℕ → ℕ) (α : ℝ) (hm : Minima p F N) (he : Exponent p N α) :
+    0 < α ∧ 1 / (2*Fixed.gapCost p F:ℝ) ≤ α ∧ α ≤ 1/2 := by
+  sorry
+
+theorem shortest_exists (p r s : ℕ) (hp : Primes p r s) (v : ℕ) :
+    ∃ a b : ℤ, Shortest (p^v) r s a b := by
+  sorry
+
+theorem frequency (p r s : ℕ) (hp : Primes p r s) (a b : ℕ → ℤ)
+    (hs : ∀ v, Shortest (p^v) r s (a v) (b v)) (v : ℕ)
+    (hv : overhead p r s + 1 ≤ v) :
+    ∃ w ≥ v, w+1 ≤ (4*Fixed.gapCost p {r,s}+5)*v ∧ a w*b (w+1) ≠ b w*a (w+1) := by
   sorry
 
 end SmoothConvergents

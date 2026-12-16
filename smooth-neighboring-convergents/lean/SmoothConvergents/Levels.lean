@@ -1,6 +1,6 @@
 module
 
-public import SmoothConvergents.Near
+public import SmoothConvergents.Ample
 
 @[expose] public section
 noncomputable section
@@ -15,23 +15,27 @@ def NearLevels (p : ℕ) (F : Finset ℕ) (N : ℕ → ℕ) (α : ℝ) (f : ℕ 
   Tendsto (fun i ↦ log (log (N (f i))) / (f i * log p)) atTop (𝓝 α)
 
 theorem levels (p : ℕ) (F : Finset ℕ) (N : ℕ → ℕ) (hp : SystemOfPrimes p F)
-    (hm : Minima p F N) (α : ℝ) (hα : 0 < α) (ha : α < 1) (he : Exponent p N α) :
-    ∃ f, NearLevels p F N α f := by
+    (hm : Minima p F N) (α : ℝ) (hα : 0 ≤ α) (ha : α < 1) (he : Exponent p N α) :
+    ∃ f, NearLevels p F N α f ∧ ∀ i, (2*p^f i)^F.card < N (f i) := by
   let δ := fun i : ℕ ↦ 1/((i:ℝ)+1)
-  have pick (i m : ℕ) : ∃ w > m, Rich F (N w) i ∧
+  have pick (i m : ℕ) : ∃ w > m, (2*p^w)^F.card < N w ∧ Rich F (N w) i ∧
       log (log (N w)) < (α+δ i)*(w*log p) := by
     have hi : α < α + δ i := by unfold δ; exact lt_add_of_pos_right _ (by positivity)
-    obtain ⟨w,hw,hh⟩ := frequently_atTop.mp (near p F N hp hm α hα ha he i _ hi) (m+1)
-    exact ⟨w,by omega,hh⟩
+    obtain ⟨w,hw,hh,hg⟩ := frequently_atTop.mp (ample hp hm hα ha he (2*F.card) i hi) (m+1)
+    have hpw : 2 ≤ p^w := hp.1.two_le.trans (Nat.le_self_pow (by omega) _)
+    have hle : (2*p^w)^F.card ≤ p^(2*F.card*w) := by
+      rw [mul_comm 2,show 2*F.card*w = w*2*F.card by ring,pow_mul,pow_mul,pow_two]
+      exact Nat.pow_le_pow_left (Nat.mul_le_mul_left _ hpw) _
+    exact ⟨w,by omega,hle.trans_lt hg,hh⟩
   choose g hg using pick
   let f : ℕ → ℕ := Nat.rec (g 0 0) (fun i w ↦ g (i+1) w)
   have hf : StrictMono f := strictMono_nat_of_lt_succ fun i ↦ (hg (i+1) (f i)).1
-  have hw (i : ℕ) : Rich F (N (f i)) i ∧
+  have hw (i : ℕ) : (2*p^f i)^F.card < N (f i) ∧ Rich F (N (f i)) i ∧
       log (log (N (f i))) < (α+δ i)*(Nat.cast (R:=ℝ) (f i)*log p) := by
     cases i with
     | zero => exact (hg 0 0).2
     | succ i => exact (hg (i+1) (f i)).2
-  refine ⟨f,hf,fun i ↦ (hw i).1,?_⟩
+  refine ⟨f,⟨hf,fun i ↦ (hw i).2.1,?_⟩,fun i ↦ (hw i).1⟩
   have hx := log_prime hp.1
   refine tendsto_order.mpr ⟨?_,?_⟩
   · intro b hb
@@ -43,14 +47,14 @@ theorem levels (p : ℕ) (F : Finset ℕ) (N : ℕ → ℕ) (hp : SystemOfPrimes
   filter_upwards [ht.eventually (gt_mem_nhds (sub_pos.mpr hb)),
     hf.tendsto_atTop.eventually (eventually_gt_atTop 0)] with i hi hi'
   apply lt_trans _ (show α + δ i < b by linarith)
-  exact (div_lt_iff₀ (mul_pos (Nat.cast_pos.mpr hi') hx)).mpr (hw i).2
+  exact (div_lt_iff₀ (mul_pos (Nat.cast_pos.mpr hi') hx)).mpr (hw i).2.2
 
 def Exact (F : Finset ℕ) (q n : ℕ) (l h : ℝ) :=
   ∃ P Q : ℕ, Supported F P ∧ Supported F Q ∧ l*q < P ∧ (P:ℝ) < h*q ∧
     q < Q ∧ Signed q (P*Q) 1 ∧ P*Q = n
 
 theorem exact_pair (p : ℕ) (F : Finset ℕ) (N f : ℕ → ℕ) (α : ℝ)
-    (hp : SystemOfPrimes p F) (hm : Minima p F N) (hα : 0 < α) (he : Exponent p N α)
+    (hp : SystemOfPrimes p F) (hm : Minima p F N) (hbig : ∀ i, (2*p^f i)^F.card < N (f i))
     (hf : NearLevels p F N α f) (l h : ℝ) (hl : 1 ≤ l) (hlt : l < h) (hh : h ≤ 2) :
     ∀ᶠ i : ℕ in atTop, Exact F (p^f i) (N (f i)) l h := by
   have ht := hf.1.tendsto_atTop
@@ -67,8 +71,10 @@ theorem exact_pair (p : ℕ) (F : Finset ℕ) (N f : ℕ → ℕ) (α : ℝ)
     filter_upwards [hu.eventually hM,eventually_ge_atTop M] with i hi hi'
     obtain ⟨u,w,hw,hp'⟩ := hi
     exact fun _ ↦ ⟨u,w,hw.trans hi',hp'⟩
-  have hbig := fun k ↦ ht.eventually (surplus p N hp.1 α hα he (fun v ↦ (hm v).1.1) k)
-  filter_upwards [hc,hbig F.card,hbig 2] with i hi h1 h2
+  filter_upwards [hc] with i hi
+  have h1 := hbig i
+  have h2 := lt_of_le_of_lt (Nat.pow_le_pow_right
+    (by have := hp.1.pos;positivity : 0 < 2*p^f i) (show 2 ≤ F.card from hp.2.1)) h1
   obtain ⟨r,hr,s,hs,hn,a,ha,hmax,hpow⟩ := hf.2.1 i
   obtain ⟨u,w,hw,hP,hP'⟩ := hi r hr s hs hn
   obtain ⟨hr',_⟩ := hp.2.2 r hr

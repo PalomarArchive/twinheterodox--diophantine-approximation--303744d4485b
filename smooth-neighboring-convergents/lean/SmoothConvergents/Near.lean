@@ -43,7 +43,7 @@ theorem surplus (p : ℕ) (N : ℕ → ℕ) (hp : p.Prime) (α : ℝ) (hα : 0 <
   exact_mod_cast hu
 
 theorem near (p : ℕ) (F : Finset ℕ) (N : ℕ → ℕ) (hp : SystemOfPrimes p F)
-    (hm : Minima p F N) (α : ℝ) (hα : 0 < α) (ha : α < 1) (he : Exponent p N α)
+    (hm : Minima p F N) (α : ℝ) (hα : 0 ≤ α) (ha : α < 1) (he : Exponent p N α)
     (D : ℕ) (b : ℝ) (hb : α < b) :
     ∃ᶠ w : ℕ in atTop, Rich F (N w) D ∧ log (log (N w)) < b*(w*log p) := by
   obtain ⟨c,hc,hu⟩ := exists_between (lt_min hb ha)
@@ -75,7 +75,7 @@ theorem near (p : ℕ) (F : Finset ℕ) (N : ℕ → ℕ) (hp : SystemOfPrimes p
   have hh'' := log_le_log (hz w) hle
   rw [log_mul hd.ne' (hz _).ne'] at hh''
   have hs' := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right
-    (Nat.cast_le.mpr hw : (v:ℝ) ≤ w) hx.le) (hα.trans hb).le
+    (Nat.cast_le.mpr hw : (v:ℝ) ≤ w) hx.le) (hα.trans hb.le)
   exact ⟨w,by omega,hr,by linarith⟩
 
 end SmoothConvergents

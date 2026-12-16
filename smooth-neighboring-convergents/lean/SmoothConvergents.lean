@@ -1,3 +1,3 @@
 module
 
-public import SmoothConvergents.Half
+public import SmoothConvergents.Frequency

@@ -17,23 +17,34 @@ Let $q=p^v$ be a prime power. If $P/q$ is a convergent of an irrational number, 
 | Theorem 4.1 | [Transfer](SmoothConvergents/Transfer.lean) | A minimum $N_q$ exists. Every allowed pair satisfies $N_q\le Q^3$ and some pair in the requested interval has $Q\le N_q^K$ at every sufficiently large level. Taking logs gives constant-factor bounds. |
 | Corollary 4.2 | [Half](SmoothConvergents/Half.lean) | The lower-limit exponent is at most $1/2$ when at least two numerator primes are available. |
 | Theorem 5.1 | [Exact](SmoothConvergents/Exact.lean) | Along one increasing sequence of levels, exact divisors occur in every fixed interval, and a dense $G_\delta$ set attains the minimum infinitely often. The endpoint estimate is given by lower and upper witnesses for each positive error tolerance. |
+| Lemma 2.1 | [Determinant](SmoothConvergents/Determinant.lean) | The determinant of consecutive convergents gives the converse. For $0<q<Q$, the signed congruence is necessary and sufficient. |
+| Corollary 3.2 | [Frequency](SmoothConvergents/Frequency.lean) | A shortest vector exists at every level. Every choice of shortest vectors changes direction between $w$ and $w+1$ with $v < w+1 \le (4K+5)v$ once $v$ exceeds the explicit threshold. |
+| Corollary 4.2 | [Lower limit](SmoothConvergents/LowerLimit.lean), [bounds](SmoothConvergents/Frequency.lean) and [generic equality](SmoothConvergents/Generic.lean) | The exponent exists and lies in $[1/(2K),1/2]$. It bounds the successor exponent from below for every irrational, with equality on a dense $G_\delta$ subset of the irrationals in $(1,2)$. |
+| Corollary 4.3 | [Sharp](SmoothConvergents/Sharp.lean) and [Three](SmoothConvergents/Three.lean) | For two primes the maximum is one. For three primes the supremum is the minimum over the three choices of denominator prime. |
+| Theorem 5.1 | [Realization](SmoothConvergents/Realization.lean) | The sequence of minima, its exponent and a common sequence of levels all follow from the prime hypotheses. |
+| Section 5 | [Examples](SmoothConvergents/Example.lean) | Lean checks both least successors at $65536/59049$ and the two transitions of a single continued fraction. |
 
-## Scope and hypotheses
+## Effective bounds
 
-For Lemma 3.1, [covering](SmoothConvergents/Cover.lean) requires both $r$ and $s$ to be coprime to $q$. Let $R$ and $S$ be their residues in the unit group modulo $q$. The [relation](SmoothConvergents/Relation.lean) `Rel q r s a b` means that $(a,b)$ belongs to the kernel of the map $(a,b)\mapsto R^a S^b$. The lemma `rel_iff_unit_pow` proves this equivalence. The inverses of $R$ and $S$ give meaning to negative exponents. Doubling the exponents sends either sign in the paper’s congruence to $+1$.
+For fixed primes, let $K$ be [`Fixed.gapCost`](SmoothConvergents/PrimeGap.lean). If $0<y<x\le p^{p^j}$ and both integers are supported on the prescribed primes other than $p$, then $p^{K(j+1)}$ cannot divide $x-y$. The proof gives an explicit integer $K$. Its size makes it unsuitable for numerical work.
 
-The pointwise inequalities use the signed congruence. The dense-set statements use actual consecutive convergents of irrationals in $(1,2)$. The open-neighborhood result proves the construction direction of the cylinder lemma. The converse, effective bounds on the frequency of changes, the general support reductions and the numerical examples are outside the verified targets.
+1. [Prime products](SmoothConvergents/PrimeProducts.lean) reduce a putative congruence to a nonzero relation among truncated logarithms. [LogDirection](SmoothConvergents/LogDirection.lean) eliminates one coordinate.
+2. [Newton](SmoothConvergents/Newton.lean) bounds scaled Hasse derivatives of products of binomial polynomials. [Grid](SmoothConvergents/Grid.lean) finds a nonzero array of small integer coefficients satisfying the initial equations.
+3. [Extrapolate](SmoothConvergents/Extrapolate.lean) retains enough precision through Hermite interpolation for the size estimate to force exact vanishing. [Stretch](SmoothConvergents/Stretch.lean) doubles the interval repeatedly. [JetZero](SmoothConvergents/JetZero.lean) shows that this many consecutive zeros would force all coefficients to vanish.
+4. [Estimate](SmoothConvergents/Estimate.lean) and [PrimeGap](SmoothConvergents/PrimeGap.lean) check the parameters. [Measure](SmoothConvergents/Measure.lean) derives positivity and the bound for a fixed direction. [Frequency](SmoothConvergents/Frequency.lean) applies it to shortest vectors in the signed lattice, including ties.
 
-For exact realization, [Exponent](SmoothConvergents/Near.lean) specifies the lower limit by eventual and frequent inequalities. Its positivity is an explicit hypothesis supplied in the paper by an estimate of Marques. The upper bound $1/2$ supplies the remaining inequality $\alpha<1$. [Count](SmoothConvergents/Count.lean) fixes an exponent threshold, counts possible lines and passes to later levels. [Levels](SmoothConvergents/Levels.lean) then increases the threshold along a subsequence.
+The covering argument uses the kernel for $+1$ with bases coprime to the modulus. Doubling a signed solution gives a vector in this kernel. The shortest-vector statement uses the original signed lattice. [Exponent](SmoothConvergents/Near.lean) describes the lower limit by eventual and frequent inequalities. [Exact](SmoothConvergents/Exact.lean) uses only nonnegativity and the upper bound. Strict positivity follows separately from the fixed-prime estimate.
 
-## Verification
+## Reuse and verification
+
+[Truncated](SmoothConvergents/Truncated.lean) adapts rational truncation, Hermite interpolation and the integer form of Siegel’s lemma from [ABC-RESEARCH](https://github.com/Miyamoto-Renya/ABC-RESEARCH/tree/03dcf73fd5936451454d073fc4ab91b88cb5f590), specifically `AbcResearch/Baker/PadicNLogBaker.lean` and `AbcResearch/Core/BesicovitchAndHermite.lean`. The [Apache 2.0 license](LICENSE) covers that code. The port selects lemmas, changes imports and namespaces, exposes the exponential-product estimate and adjusts proofs for Lean 4.36.0.
 
 From this directory with Lean 4.36.0 run
 
 ```sh
 lake exe cache get
-lake build SmoothConvergentsSolution
+lake --wfail build SmoothConvergentsSolution
 sh compare.sh
 ```
 
-The [solution](SmoothConvergentsSolution.lean) imports the proofs. Only the separate Challenge contains proof placeholders. The [Comparator configuration](comparator.json) checks fourteen statements with the standard axioms of propositional extensionality, classical choice and quotient soundness.
+The [solution](SmoothConvergentsSolution.lean) imports the proofs. Only the independent Challenge contains proof placeholders. [Comparator](comparator.json) checks 33 statements with propositional extensionality, classical choice and quotient soundness as the permitted axioms.

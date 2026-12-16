@@ -1,9 +1,10 @@
 version: v0.4
 project:
   name: Smooth convergents and the size of the next denominator
-  description: Linear and square-root growth for the logarithm of the next smooth denominator
-    at prime-power levels, a uniform comparison with signed products and exact realization
-    along selected levels given a positive lower-limit exponent.
+  description: Lean proves the two growth regimes, both directions of the congruence test, the
+    comparison with the least signed product, the two- and three-prime exponents and exact realization.
+    The proof supplies a positive lower bound for the lower-limit exponent and an effective bound
+    on changes of shortest direction.
   authors:
   - twinheterodox
   license: Apache-2.0
@@ -71,8 +72,8 @@ sources:
   id: https://arxiv.org/abs/2608.26455v2
   type: paper
   relationship: background
-  note: Source of the lower estimate giving positivity of the exponent. Positivity is an explicit
-    hypothesis in the exact realization result.
+  note: The paper uses Lemmas 2.1 and 2.2 for effective changes of direction and positivity. Lean
+    proves the required fixed-prime bound directly.
 - title: A counterexample to the Erdős–Mahler conjecture
   authors:
   - D. Marques
@@ -86,12 +87,14 @@ sources:
   id: https://doi.org/10.1515/FORUM.2007.009
   type: paper
   relationship: background
-  note: Background for effective frequency bounds outside the scope of this project.
+  note: Background on effective p-adic logarithm estimates. Lean uses a direct argument for the
+    fixed prime support in this paper.
 status:
-  scope: Fourteen targets. Includes both prime-power growth regimes and their dense G-delta
-    conclusions, a power comparison for signed products, an upper bound for the lower-limit
-    exponent and exact realization under explicit exponent hypotheses. Only the independent
-    Challenge has proof placeholders.
+  scope: Thirty-three targets. Lean proves the two growth regimes, both directions of the congruence
+    test, the comparison with the least signed product, the two- and three-prime exponents and
+    exact realization. The proof supplies a positive lower bound for the lower-limit exponent
+    and an effective bound on changes of shortest direction. The fixed-prime estimate and the
+    numerical examples are checked. Only the independent Challenge has proof placeholders.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -104,9 +107,9 @@ automation:
     framework: OpenAI Codex
     models:
     - GPT-6.2-Astra max
-    tool_setup: Developed the mathematical arguments, draft and finite checkers under human
-      direction. Two AI reviewers checked the main proofs and a separate audit supplied the
-      reduction for general supports. See https://hexagonmath.org/2611.01033v1#provenance
+    tool_setup: Developed the mathematical arguments, draft and finite checkers under human direction.
+      Two AI reviewers checked the main proofs and a separate audit supplied the reduction for
+      general supports. See https://hexagonmath.org/2611.01033v1#provenance
   - method: agent
     models: []
     framework: OpenAI Codex
@@ -115,15 +118,14 @@ automation:
   notes: The first entry covers the mathematical work reported in the paper. The second covers
     the subsequent Lean formalization.
 fidelity:
-  divergences: The inequalities are formulated for signed congruences. The construction gives
-    open sets of consecutive Real.convergent values with reduced denominators. We use the lattice
-    for residue plus one and double signed solutions. The covering theorem requires r and s
-    to be coprime to q. For their units R and S modulo q, Rel is membership in the kernel
-    of the map sending (a,b) to R^a S^b with integer exponents. For exact realization, Exponent specifies
-    a given lower limit and the positive lower bound supplied by the external estimate of Marques
-    is assumed. The upper bound one half is proved. The endpoint estimate uses arbitrary positive
-    tolerances. The converse cylinder criterion, the effective frequency bound, the general
-    support corollaries and the numerical examples are outside the checked targets.
+  divergences: The covering argument uses the kernel for residue one with coprime bases. Doubling
+    exponents sends either sign to one. For the frequency theorem the shortest vector minimizes
+    squared Euclidean length in the signed lattice itself. Power inequalities encode the comparison
+    of logarithms. Eventual and frequent inequalities encode lower limits, including the case
+    of finitely many occurrences. The proof of exact realization uses a counting argument independent
+    of strict positivity. A separate proof by polynomial interpolation supplies the fixed-prime
+    estimate needed for positivity and frequency. The constants are explicit and large. The historical
+    discussion and the open question are outside the comparison.
 review:
   status: self-assessed
   notes: Lean and Mathlib are pinned to 4.36.0. The Challenge states the results independently
@@ -179,7 +181,7 @@ alignment:
     lean: SmoothConvergents.half
     module: SmoothConvergentsSolution
     status: proved
-  - source: Theorem 5.1, selected levels and exact-product realization given a positive exponent
+  - source: Theorem 5.1, selected levels and exact-product realization for the lower-limit exponent
     lean: SmoothConvergents.exact_minimum
     module: SmoothConvergentsSolution
     status: proved
@@ -187,4 +189,86 @@ alignment:
     lean: SmoothConvergents.endpoint
     module: SmoothConvergentsSolution
     status: proved
+  - source: Lemma 2.1, determinant identity for neighbors
+    lean: SmoothConvergents.neighbor_det
+    module: SmoothConvergentsSolution
+    status: proved
+  - source: Lemma 2.1, signed product for consecutive convergents
+    lean: SmoothConvergents.successor_signed
+    module: SmoothConvergentsSolution
+    status: proved
+  - source: Lemma 2.1, necessary and sufficient congruence for a cylinder
+    lean: SmoothConvergents.cylinder_iff
+    module: SmoothConvergentsSolution
+    status: proved
+  - source: Corollary 4.2, existence of the minima and their lower-limit exponent
+    lean: SmoothConvergents.minima_exponent
+    module: SmoothConvergentsSolution
+    status: proved
+  - source: Corollary 4.2, pointwise lower bound for successor denominators
+    lean: SmoothConvergents.pointwise_successors
+    module: SmoothConvergentsSolution
+    status: proved
+  - source: Corollary 4.2, equality on a dense G-delta set
+    lean: SmoothConvergents.generic_successors
+    module: SmoothConvergentsSolution
+    status: proved
+  - source: Corollary 4.3, largest admissible exponent for two primes
+    lean: SmoothConvergents.optimal_two
+    module: SmoothConvergentsSolution
+    status: proved
+  - source: Corollary 4.3, existence of the three denominator exponents
+    lean: SmoothConvergents.support_exponents
+    module: SmoothConvergentsSolution
+    status: proved
+  - source: Corollary 4.3, supremum for three primes
+    lean: SmoothConvergents.optimal_three
+    module: SmoothConvergentsSolution
+    status: proved
+  - source: Proof of Corollary 4.3, lower bound for composite support of the denominator
+    lean: SmoothConvergents.three_linear
+    module: SmoothConvergentsSolution
+    status: proved
+  - source: Proof of Corollary 4.3, denominators tend to infinity
+    lean: SmoothConvergents.denominators_diverge
+    module: SmoothConvergentsSolution
+    status: proved
+  - source: Theorem 5.1, exact realization without an assumed exponent
+    lean: SmoothConvergents.full_realization
+    module: SmoothConvergentsSolution
+    status: proved
+  - source: Section 5, least successor at 65536/59049 with powers of 2
+    lean: SmoothConvergents.powers_two_minimum
+    module: SmoothConvergentsSolution
+    status: proved
+  - source: Section 5, least successor at 65536/59049 with powers of 2 and 5
+    lean: SmoothConvergents.with_five_minimum
+    module: SmoothConvergentsSolution
+    status: proved
+  - source: Section 5, simultaneous transitions and least successor at 81920/59049
+    lean: SmoothConvergents.simultaneous_minimum
+    module: SmoothConvergentsSolution
+    status: proved
+  - source: Corollaries 3.2 and 4.2, effective estimate at fixed prime support
+    lean: SmoothConvergents.effective_gap
+    module: SmoothConvergentsSolution
+    status: proved
+  - source: Corollaries 4.2 and 4.3, positive lower bound and upper bound one half
+    lean: SmoothConvergents.exponent_bounds
+    module: SmoothConvergentsSolution
+    status: proved
+  - source: Corollary 3.2, shortest vectors of the signed lattice exist
+    lean: SmoothConvergents.shortest_exists
+    module: SmoothConvergentsSolution
+    status: proved
+  - source: Corollary 3.2, effective frequency of changes for every choice of shortest vectors
+    lean: SmoothConvergents.frequency
+    module: SmoothConvergentsSolution
+    status: proved
 acknowledgements: Prepared with Codex using Lean and Mathlib.
+related_formalizations:
+- id: https://github.com/Miyamoto-Renya/ABC-RESEARCH/tree/03dcf73fd5936451454d073fc4ab91b88cb5f590
+  relationship: adapts
+  note: Truncated.lean adapts rational exponential and logarithm truncation, Hermite interpolation
+    and the integer form of Siegel’s lemma from the Apache-2.0 sources PadicNLogBaker.lean and
+    BesicovitchAndHermite.lean. The linear fixed-prime estimate is proved here.

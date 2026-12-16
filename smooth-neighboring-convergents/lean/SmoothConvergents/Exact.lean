@@ -13,15 +13,15 @@ def Attained (F : Finset ℕ) (p : ℕ) (N f : ℕ → ℕ) (v P Q : ℕ) :=
     p^v < P ∧ P < 2*p^v ∧ p^v < Q ∧ P*Q = N v
 
 theorem exact_minimum (p : ℕ) (F : Finset ℕ) (N : ℕ → ℕ) (hp : SystemOfPrimes p F)
-    (hm : Minima p F N) (α : ℝ) (hα : 0 < α) (ha : α < 1) (he : Exponent p N α) :
+    (hm : Minima p F N) (α : ℝ) (hα : 0 ≤ α) (ha : α < 1) (he : Exponent p N α) :
     ∃ f : ℕ → ℕ, NearLevels p F N α f ∧
       (∀ l h : ℝ, 1 ≤ l → l < h → h ≤ 2 →
         ∀ᶠ i : ℕ in atTop, Exact F (p^f i) (N (f i)) l h) ∧
       ∃ G : Set ℝ, Dense G ∧ IsGδ G ∧ ∀ x ∈ G, Irrational x ∧
         (x ∈ Ioo (1:ℝ) 2 → ∀ m : ℕ, ∃ v ≥ m, ∃ P Q : ℕ,
           Attained F p N f v P Q ∧ Transition x P (p^v) Q) := by
-  obtain ⟨f,hf⟩ := levels p F N hp hm α hα ha he
-  have h := exact_pair p F N f α hp hm hα he hf
+  obtain ⟨f,hf,hbig⟩ := levels p F N hp hm α hα ha he
+  have h := exact_pair p F N f α hp hm hbig hf
   refine ⟨f,hf,h,realization p hp.1 (Attained F p N f) ?_⟩
   intro l u hl hlu hu m
   obtain ⟨i,hi,hv⟩ := ((h l u hl.le hlu hu.le).and
